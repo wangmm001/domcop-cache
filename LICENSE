@@ -1,0 +1,8 @@
+Scaffolding (README, workflow yml): MIT.
+
+Data (`data/`): DomCop Top 10 Million Domains (Open PageRank) is provided
+by DomCop. The downloadable CSV is freely available; attribute:
+"Open PageRank by DomCop (domcop.com)". See the DomCop Open PageRank
+pages for the current terms:
+  https://www.domcop.com/openpagerank/
+  https://www.domcop.com/openpagerank/frequently-asked-questions
