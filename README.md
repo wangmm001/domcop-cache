@@ -6,10 +6,12 @@ Monthly snapshots of [DomCop's Top 10 Million Domains](https://www.domcop.com/to
 
 ```
 data/
-  YYYY-MM-DD.csv.gz             # snapshot written only when upstream changes
-  current.csv.gz                # pointer to the most recent snapshot
+  YYYY-MM-DD.csv.xz             # snapshot written only when upstream changes
+  current.csv.xz                # pointer to the most recent snapshot
   current.last-modified.txt     # upstream Last-Modified; sent as If-Modified-Since
 ```
+
+Snapshots are **xz-compressed** (not gzip like sibling cache repos) — the raw CSV is ~390 MB and gzip lands above GitHub's 100 MB single-file hard limit. xz -6 brings it to ~84 MB with room to spare. Decompress with `unxz` / Python's `lzma` / `xz -d`.
 
 Contents are the upstream `top10milliondomains.csv` verbatim — **3 columns**:
 
@@ -23,7 +25,7 @@ Rank, Domain, Open Page Rank
 
 ```bash
 # latest only
-curl -L https://raw.githubusercontent.com/wangmm001/domcop-cache/main/data/current.csv.gz | zcat | head
+curl -L https://raw.githubusercontent.com/wangmm001/domcop-cache/main/data/current.csv.xz | xz -d | head
 
 # full history
 git clone --depth=1 https://github.com/wangmm001/domcop-cache.git
@@ -31,7 +33,7 @@ git clone --depth=1 https://github.com/wangmm001/domcop-cache.git
 
 ## How it works
 
-Monthly cron (`15 4 5 * *` — 04:15 UTC on the 5th of each month) calls `wangmm001/feedcache`'s reusable workflow. The handler sends `If-Modified-Since` with the upstream `Last-Modified` recorded last time; on `304 Not Modified` it exits without downloading the ~113 MB ZIP. When upstream has changed, it unzips, gzips the CSV, and writes a new dated snapshot plus `current.csv.gz`. DomCop itself refreshes "once every three months or so", so most monthly runs will be no-ops.
+Monthly cron (`15 4 5 * *` — 04:15 UTC on the 5th of each month) calls `wangmm001/feedcache`'s reusable workflow. The handler sends `If-Modified-Since` with the upstream `Last-Modified` recorded last time; on `304 Not Modified` it exits without downloading the ~113 MB ZIP. When upstream has changed, it unzips the CSV, xz-compresses it, and writes a new dated snapshot plus `current.csv.xz`. DomCop itself refreshes "once every three months or so", so most monthly runs will be no-ops.
 
 ## Provenance
 
